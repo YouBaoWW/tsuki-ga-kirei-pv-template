@@ -8,7 +8,7 @@
 
 ## 下载
 
-点本页绿色的 **Code → Download ZIP**，或者直接下载 [压缩包](https://github.com/YouBaoWW/tsuki-ga-kirei-pv-template/archive/refs/heads/main.zip)（约 170 MB）。
+点本页绿色的 **Code → Download ZIP**，或者直接下载 [压缩包](https://github.com/YouBaoWW/tsuki-ga-kirei-pv-template/archive/refs/heads/main.zip)（约 150 MB）。
 
 ## 怎么开始
 
@@ -24,7 +24,7 @@
 
 ## 电脑要求
 
-Windows 10 或 11，装有 Python 3.9 以上和 Chrome 或 Edge，内存 8 GB 以上，硬盘留 5 GB。有独立显卡会快很多。目前只在一台 Windows 10、RTX 4070 Ti 的电脑上完整测试过，macOS 和 Linux 没有测试。
+Windows 10 或 11，装有 Python 3.9 以上和 Chrome 或 Edge，内存 8 GB 以上，硬盘留 5 GB。有独立显卡会快很多。没装 Python 也没关系，安装时会告诉你怎么装。目前只在一台带独立显卡的 Windows 10 电脑上完整测试过，macOS 和 Linux 没有测试。
 
 ## 使用条件
 
