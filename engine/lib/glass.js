@@ -1,0 +1,4 @@
+// her breath on the lens. one plate: how far the fog reaches, how dense it is, where it is centred. used by the picture before and the picture after, so the change between them is covered
+import { plate, U } from './kit.js';
+export const FOG = `vec2 v=(p-fc)/fr;float n=fbm(p*.0042+vec2(T*.03,-T*.05)),n2=vn(p*.021+3.);float l=length(v)+.34*(n-.5)+.05*(n2-.5);float a=smoothstep(1.,.62,l);a=mix(a,1.,full);vec3 c=mix(c1,c0,smoothstep(-540.,540.,p.y)*.55+.45*n);float g=h21(floor(p*.5));float dr=smoothstep(.93,.97,vn(p*.16+7.))*.25;a*=1.-dr*(1.-full);return vec4(c*(.985+.03*g),a*k);`;
+export const fog = S => { const m = S.bg(FOG, { fc: [0, -170], fr: [900, 380], full: 0, k: 0, c0: '#A79ADB', c1: '#CBB4D9' }); m.set = (k, full, cx, cy, rx, ry) => { U(m, 'k', k); U(m, 'full', full); U(m, 'fc', [cx, cy]); U(m, 'fr', [rx, ry]); m.visible = k > .002; }; return m; };

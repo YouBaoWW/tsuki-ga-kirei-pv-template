@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>换角色工作台</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23ffd257'/><circle cx='11' cy='13' r='11' fill='%231b1838'/></svg>">
+<style>
+@font-face{font-family:NSC;src:url(/assets/fonts/NotoSansSC-Variable.ttf);font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;--night:#16142c;--deep:#0f0d21;--wall:#211e40;--line:#37335f;--paper:#f3ecdc;--dim:#a9a3c9;--moon:#ffd257;--cord:#e8604f;--ok:#8fd6a4;--r:10px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--night);color:var(--paper);font:15px/1.65 NSC,"Microsoft YaHei UI","PingFang SC",sans-serif;display:grid;grid-template-columns:172px minmax(0,1fr);min-height:100vh}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--moon)}
+:focus-visible{outline:2px solid var(--moon);outline-offset:2px}
+nav{background:var(--deep);padding:22px 0;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+nav h1{font-size:15px;font-weight:700;line-height:1.5;margin:0 18px 26px}
+nav h1 i{display:block;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 30% 42%,var(--deep) 66%,var(--moon) 68%);margin-bottom:12px}
+nav button{background:none;border:0;text-align:left;padding:11px 18px 11px 22px;color:var(--dim);position:relative;display:flex;justify-content:space-between;gap:8px}
+nav button::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:transparent}
+nav button[aria-current=page]{color:var(--paper);background:var(--night)}
+nav button[aria-current=page]::before{background:var(--cord)}
+nav button small{font-variant-numeric:tabular-nums;color:var(--dim)}
+nav .end{margin-top:auto;padding:0 18px;color:var(--dim);font-size:13px;line-height:1.6}
+main{padding:30px 36px 80px;min-width:0}
+[hidden]{display:none!important}
+h2{font-size:23px;font-weight:700;margin:0 0 4px;letter-spacing:.01em}
+h3{font-size:15px;font-weight:700;margin:0 0 10px}
+.lead{color:var(--dim);margin:0 0 24px;max-width:46em}
+.btn{background:var(--wall);border:1px solid var(--line);border-radius:7px;padding:7px 14px;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:var(--dim)}
+.btn.go{background:var(--moon);border-color:var(--moon);color:#2a1f00;font-weight:700}
+.btn.go:hover:not(:disabled){background:#ffe08a}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.warn{color:#ffb3a6}
+.good{color:var(--ok)}
+.dim{color:var(--dim)}
+/* role */
+.role{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(260px,.75fr);gap:36px;align-items:start}
+label.f{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;padding:9px 0;align-items:start}
+label.f>span{padding-top:7px;color:var(--dim)}
+label.f small{display:block;color:var(--dim);font-size:13px;line-height:1.55;margin-top:4px}
+input[type=text],textarea,select{width:100%;background:var(--deep);border:1px solid var(--line);border-radius:7px;padding:7px 10px}
+textarea{resize:vertical;min-height:66px;line-height:1.6}
+input[type=color]{width:44px;height:34px;padding:2px;background:var(--deep);border:1px solid var(--line);border-radius:7px}
+.drop{border:1px dashed var(--line);border-radius:var(--r);padding:14px;margin-bottom:22px;background:var(--deep)}
+.drop.over,.card.over{border-color:var(--moon);background:#2a2650}
+.drop img{width:100%;border-radius:6px;display:block;margin:8px 0}
+/* pictures */
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:20px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{border:0;background:none;padding:6px 13px;color:var(--dim)}
+.seg button[aria-pressed=true]{background:var(--wall);color:var(--paper)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:20px 16px}
+.card{background:none;border:0;padding:0;text-align:left;border-radius:var(--r);position:relative;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+.card .im{aspect-ratio:3/2;border-radius:8px;overflow:hidden;background:#464a60;position:relative;border:2px solid transparent}
+.card img{width:100%;height:100%;object-fit:contain;display:block}
+.card:not(.own) img{opacity:.42;filter:saturate(.4)}
+.card.own .im{border-color:var(--moon)}
+.card.bad .im{border-color:var(--cord)}
+.card:hover .im{box-shadow:0 0 0 2px var(--dim)}
+.card .t{display:flex;justify-content:space-between;gap:8px;margin-top:7px;font-variant-numeric:tabular-nums;font-size:13px;color:var(--dim)}
+.card .t b{color:var(--paper);font-weight:700}
+.card p{margin:0;font-size:13.5px;line-height:1.5}
+.card .st{font-size:12.5px}
+/* one picture */
+dialog{border:0;padding:0;background:var(--night);color:var(--paper);width:min(1320px,96vw);max-height:94vh;border-radius:14px;box-shadow:0 30px 90px #000a}
+dialog::backdrop{background:#07061299}
+.one{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr)}
+.view{background:#40445a;position:relative;display:flex;align-items:center;justify-content:center;min-height:420px;border-radius:14px 0 0 14px;overflow:hidden}
+.view svg{display:block;width:100%;height:100%;max-height:94vh;touch-action:none}
+.view .tog{position:absolute;left:14px;top:14px}
+.view .tog .seg{background:var(--night)}
+.info{padding:24px 26px;overflow:auto;max-height:94vh}
+.info h2{font-size:19px}
+.info .x{float:right;margin:-4px -8px 0 0}
+.info pre{white-space:pre-wrap;background:var(--deep);border-radius:8px;padding:12px;max-height:190px;overflow:auto;font:12.5px/1.6 NSC,Consolas,monospace;margin:10px 0}
+.info ul{margin:6px 0 16px;padding-left:1.1em}
+.info hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.pt{cursor:grab}
+.pt:active{cursor:grabbing}
+/* preview */
+.stage{position:relative;background:#000;border-radius:var(--r);overflow:hidden;aspect-ratio:16/9;max-width:1180px}
+.stage iframe{border:0;position:absolute;left:0;top:0;transform-origin:0 0}
+.stage .msg{position:absolute;inset:0;display:grid;place-items:center;background:#0009;pointer-events:none}
+.ctl{max-width:1180px;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin-top:12px}
+.time{font-variant-numeric:tabular-nums;min-width:112px;text-align:right}
+.track{position:relative;height:34px;cursor:pointer;touch-action:none}
+.track .rail{position:absolute;left:0;right:0;top:14px;height:6px;border-radius:3px;background:var(--wall)}
+.track .mark{position:absolute;top:14px;height:6px;background:var(--moon);opacity:.55}
+.track .cutline{position:absolute;top:9px;width:1px;height:16px;background:var(--line)}
+.track .now{position:absolute;top:3px;width:2px;height:28px;background:var(--cord)}
+/* render */
+.out{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.7fr);gap:36px;align-items:start}
+.pick{display:grid;gap:8px;margin:0 0 18px}
+.pick label{display:grid;grid-template-columns:20px 1fr;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.pick label:has(:checked){border-color:var(--moon);background:var(--wall)}
+.pick small{display:block;color:var(--dim);font-size:13px}
+.log{background:var(--deep);border-radius:8px;padding:12px 14px;height:250px;overflow:auto;font:13px/1.7 NSC,Consolas,monospace;white-space:pre-wrap;color:var(--dim)}
+.prog{height:6px;background:var(--wall);border-radius:3px;overflow:hidden;margin:10px 0}
+.prog i{display:block;height:100%;background:var(--moon);width:0}
+.files{list-style:none;padding:0;margin:0}
+.files li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.files small{color:var(--dim);white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--paper);color:#241f3d;padding:9px 18px;border-radius:8px;max-width:80vw;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+@media (max-width:900px){body{grid-template-columns:1fr}nav{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:10px}nav h1,nav .end{display:none}main{padding:20px 16px 60px}.role,.out,.one{grid-template-columns:1fr}.view{border-radius:14px 14px 0 0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav aria-label="步骤">
+  <h1><i></i>换角色工作台</h1>
+  <button data-p="role">角色</button>
+  <button data-p="pics">图片 <small id="n-pics"></small></button>
+  <button data-p="play">预览</button>
+  <button data-p="out">出片</button>
+  <div class="end" id="busy"></div>
+</nav>
+<main>
+<section id="s-role" hidden>
+  <h2>角色</h2>
+  <p class="lead">这里写的内容会放进每张图的提示词。写得越具体越像，尤其是饰品在她自己的左边还是右边。</p>
+  <div class="role">
+    <form id="form" autocomplete="off">
+      <label class="f"><span>名字</span><input type="text" name="名字" placeholder="会出现在片尾和文件名里"></label>
+      <label class="f"><span>片尾写法</span><input type="text" name="片尾名字" placeholder="留空就用名字，例：某某（作品名）"></label>
+      <label class="f"><span>作者或出处</span><input type="text" name="作者或出处" placeholder="写进简介，发布前必填"></label>
+      <label class="f"><span>性别</span><select name="性别"><option>女</option><option>男</option></select></label>
+      <label class="f"><span>头发</span><textarea name="头发" placeholder="长度、颜色、刘海、发型，扎了什么"></textarea></label>
+      <label class="f"><span>眼睛</span><input type="text" name="眼睛" placeholder="颜色、瞳孔形状"></label>
+      <label class="f"><span>头上和耳边</span><div><textarea name="头部" placeholder="发饰、耳朵、角、眼镜……没有就留空"></textarea><small>写明左右：她自己的左边，就是正面看时画面的右边。</small></div></label>
+      <label class="f"><span>衣服</span><textarea name="衣服" placeholder="从领口写到腰，袖子的长短和花纹"></textarea></label>
+      <label class="f"><span>补充</span><textarea name="补充" placeholder="肤色、痣、虎牙、尾巴……"></textarea></label>
+      <label class="f"><span>不要画</span><input type="text" name="不要画" placeholder="例：武器、光环"></label>
+      <label class="f"><span>底色</span><div><select name="底色"><option>绿</option><option>蓝</option></select><small>角色身上有大片绿色时选蓝。选蓝以后，月亮和纸条的品红也会换成黄。</small></div></label>
+      <label class="f"><span>光环</span><div><div class="row"><input type="checkbox" name="光环开" id="halo"><label for="halo">头顶有光环（由片子画，不用画在图里）</label><input type="color" name="光环颜色" value="#5fc8ff" aria-label="光环颜色"><input type="color" name="光环亮部" value="#cff2ff" aria-label="光环亮部颜色"></div><small id="halotip"></small></div></label>
+      <div class="row" style="margin-top:14px"><button class="btn go" type="submit">保存</button><span id="saved" class="dim"></span></div>
+    </form>
+    <div>
+      <div class="drop" data-kind="sheet"><h3>设定图</h3><div id="sheets"></div><p class="dim" style="margin:0 0 10px">正面、侧面、背面最好都有。拖进来，或者选择文件。可以放几张，第一张是主图。</p><div class="row"><button class="btn" data-pick="sheet">选择图片</button><button class="btn" id="nosheet" hidden>全部拿掉</button></div></div>
+      <div class="drop" data-kind="song"><h3>歌曲和歌词</h3><p id="songst" style="margin:0 0 6px"></p><p class="dim" style="margin:0 0 10px">包里不带歌曲和歌词。把原曲音频和带时间的 LRC（日文，最好带中文翻译）拖进来，会自动对齐。</p><button class="btn" data-pick="song">选择文件</button></div>
+    </div>
+  </div>
+</section>
+<section id="s-pics" hidden>
+  <h2>图片</h2>
+  <p class="lead">按出场时间排列。变暗的是素体，还没有换。点开一张可以看提示词、换图、调点位；也可以把画好的图直接拖到对应的卡片上，或者把以图号命名的一批图一起拖进来。</p>
+  <div class="bar"><div class="seg" id="filter"><button data-f="all" aria-pressed="true">全部</button><button data-f="none">未换</button><button data-f="own">已换</button><button data-f="note">要看一眼</button></div><button class="btn" id="proc" hidden></button><button class="btn" id="drawall"></button><button class="btn" data-pick="batch">放入一批图</button></div>
+  <div class="grid" id="grid"></div>
+</section>
+<section id="s-play" hidden>
+  <h2>预览</h2>
+  <p class="lead">实时画面，没有动态模糊。空格播放，左右方向键前后移动一秒，按住 Shift 移动一帧。时间轴上发亮的部分是已经换成你的角色的镜头。</p>
+  <div class="stage" id="stage"><div class="msg" id="msg">正在载入…</div></div>
+  <div class="ctl"><button class="btn go" id="pp" style="min-width:84px">播放</button><div class="track" id="track" role="slider" aria-label="时间" tabindex="0" aria-valuemin="0"><div class="rail"></div><div class="now"></div></div><div class="time" id="time"></div></div>
+  <div class="row" style="margin-top:14px"><button class="btn" id="reload">重新载入画面</button><span class="dim" id="who"></span></div>
+</section>
+<section id="s-out" hidden>
+  <h2>出片</h2>
+  <p class="lead">分十一段渲染，中途停下也没关系，下次会接着做。出片时尽量不要开别的占显卡的程序。</p>
+  <div class="out">
+    <div>
+      <div class="pick" id="pick">
+        <label><input type="radio" name="w" value="960"><span>审看版 960×540<small>几分钟，用来从头到尾看一遍</small></span></label>
+        <label><input type="radio" name="w" value="1920" checked><span>成片 1920×1080，60 帧<small>约 500 MB</small></span></label>
+        <label><input type="radio" name="w" value="3840"><span>4K 3840×2160，60 帧<small>时间约四倍，需要 8 GB 以上显存</small></span></label>
+      </div>
+      <div class="row"><button class="btn go" id="render">开始出片</button><button class="btn" id="stop" hidden>停止</button><label class="row"><input type="checkbox" id="empty">无人物版<span class="dim">（只有场景和字，给剪辑软件叠图用）</span></label></div>
+      <div id="jobbox" hidden><h3 style="margin-top:26px" id="jobname"></h3><div class="prog"><i id="bar"></i></div><div class="log" id="log" tabindex="0"></div></div>
+    </div>
+    <div>
+      <h3>其他</h3>
+      <div class="row" style="margin-bottom:26px"><button class="btn" data-run="check">检查露边</button><button class="btn" data-run="overview">总览图</button><button class="btn" data-run="cover">封面</button><button class="btn" data-run="intro">简介</button></div>
+      <h3>做好的文件</h3>
+      <ul class="files" id="files"></ul>
+      <button class="btn" id="openout" style="margin-top:14px">打开文件夹</button>
+    </div>
+  </div>
+</section>
+</main>
+<dialog id="dlg" aria-labelledby="d-t"><div class="one"><div class="view" id="view"></div><div class="info" id="info"></div></div></dialog>
+<div id="toast" role="status"></div>
+<input type="file" id="file" hidden>
+<script type="module">
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], el = (t, a = {}, ...c) => { const e = document.createElementNS(/^(svg|g|circle|rect|line|polyline|image|text|title)$/.test(t) && a.ns !== 0 ? 'http://www.w3.org/2000/svg' : 'http://www.w3.org/1999/xhtml', t); for (const k in a) if (k !== 'ns') k.startsWith('on') ? e.addEventListener(k.slice(2), a[k]) : /^aria-/.test(k) ? e.setAttribute(k, a[k]) : a[k] !== false && a[k] != null && e.setAttribute(k, a[k] === true ? '' : a[k]); e.append(...c.filter(x => x != null)); return e; };
+let S = null, page = '', filter = 'all', open_ = null; history.scrollRestoration = 'manual';
+const say = (m, ms = 2600) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(say.t); say.t = setTimeout(() => t.classList.remove('on'), ms); };
+const post = async (a, q = {}, body = '') => { const r = await fetch('/api/' + a + '?' + new URLSearchParams(q), { method: 'POST', body }).then(r => r.json()).catch(() => ({ ok: false, why: '工作台没有回应，请看一下黑色窗口还在不在' })); if (!r.ok) say(r.why || r.error || '没有成功', 5000); return r; };
+const sec = s => { const m = /(\d+):(\d+)/.exec(s || ''); return m ? m[1] * 60 + +m[2] : 9999; }, mm = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`;
+async function refresh() { S = await fetch('/api/state').then(r => r.json()); draw(); poll(); }
+function go(p) { page = p; $$('main>section').forEach(s => { s.hidden = s.id !== 's-' + p; }); $$('nav button').forEach(b => b.dataset.p === p ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); history.replaceState(null, '', '#' + p); scrollTo(0, 0); if (p === 'play') preview.show(); else preview.pause(); }
+$$('nav button').forEach(b => b.addEventListener('click', () => go(b.dataset.p)));
+
+// ---- job
+let timer = 0;
+function poll() { clearTimeout(timer); const j = S.job; job(j); if (j.busy) timer = setTimeout(async () => { const was = S.job.busy; S.job = await fetch('/api/job').then(r => r.json()).catch(() => S.job); if (was && !S.job.busy) { const c = S.job.code, n = S.job.name; await refresh(); say(c === 0 ? n + '：完成' : n + '：没有全部成功，看一下记录', 4000); if (open_) one(open_); preview.stale(); } else poll(); }, 900); }
+function job(j) {
+  $('#busy').textContent = j.busy ? `正在${j.name}${j.part ? ` ${j.part[0]}/${j.part[1]}` : '…'}` : ''; $('#jobbox').hidden = !j.lines.length; $('#jobname').textContent = j.name + (j.busy ? `（${Math.floor(j.sec / 60)} 分 ${j.sec % 60} 秒）` : ''); $('#stop').hidden = !j.busy; $$('[data-run],#render,#proc,#drawall').forEach(b => { b.disabled = j.busy; });
+  const l = $('#log'), end = l.scrollTop + l.clientHeight > l.scrollHeight - 30; l.textContent = j.lines.join('\n'); if (end) l.scrollTop = 1e6; $('#bar').style.width = j.part ? 100 * j.part[0] / j.part[1] + '%' : j.busy ? '8%' : '100%';
+}
+const run = async (cmd, q = {}) => { const r = await post('run', { cmd, ...q }); if (r.ok) { await refresh(); if (cmd !== 'process' && cmd !== 'draw') go('out'); } };
+$$('[data-run]').forEach(b => b.addEventListener('click', () => run(b.dataset.run)));
+$('#render').addEventListener('click', () => run('render', { w: $('[name=w]:checked').value, ...($('#empty').checked ? { empty: 1 } : {}) }));
+$('#stop').addEventListener('click', async () => { await post('stop'); refresh(); });
+$('#openout').addEventListener('click', () => post('open', { what: 'out' }));
+
+// ---- files
+const send = async (kind, f, id = '') => (await post('upload', { kind, id, name: f.name }, f)).ok;
+async function take(kind, files, id) {
+  files = [...files]; if (!files.length) return; let n = 0;
+  if (kind === 'batch') for (const f of files) { const m = /(CH_[A-H]\d|HAND_V|N\d\d|P23B|P\d\d|COVER)/i.exec(f.name); if (!m) { say(`认不出图号：${f.name}`, 4000); continue; } const k = m[1].toUpperCase(); if (await send(k === 'COVER' ? 'cover' : 'picture', f, k)) n++; }
+  else if (kind === 'song') for (const f of files) { if (await send(/\.lrc$/i.test(f.name) ? 'lyrics' : 'song', f)) n++; }
+  else for (const f of files) if (await send(kind, f, id)) n++;
+  if (n && (kind === 'batch' || kind === 'picture')) await run('process'); await refresh(); if (open_) one(open_);
+}
+let pickKind = null, pickId = ''; const pick = (kind, id = '') => { pickKind = kind; pickId = id; const f = $('#file'); f.value = ''; f.multiple = kind !== 'picture' && kind !== 'cover' && kind !== 'halo'; f.accept = kind === 'song' ? 'audio/*,.lrc,.flac' : 'image/png,image/jpeg,image/webp'; f.click(); };
+$('#file').addEventListener('change', e => take(pickKind, e.target.files, pickId)); document.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) pick(b.dataset.pick, b.dataset.id || ''); });
+const dropper = (e, kind, id = '') => { e.addEventListener('dragover', x => { x.preventDefault(); x.stopPropagation(); e.classList.add('over'); }); e.addEventListener('dragleave', () => e.classList.remove('over')); e.addEventListener('drop', x => { x.preventDefault(); x.stopPropagation(); e.classList.remove('over'); const f = x.dataTransfer.files; take(kind === 'picture' && f.length > 1 ? 'batch' : kind, f, id); }); };
+$$('.drop').forEach(d => dropper(d, d.dataset.kind)); dropper($('#s-pics'), 'batch'); addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => e.preventDefault());
+
+// ---- role
+const TX = ['名字', '片尾名字', '作者或出处', '性别', '头发', '眼睛', '头部', '衣服', '补充', '不要画', '底色'];
+function role() { const r = S.role, f = $('#form'), h = r['光环'] || {}; if (!f.contains(document.activeElement)) { for (const k of TX) f.elements[k].value = r[k] || (k === '性别' ? '女' : k === '底色' ? '绿' : ''); f.elements['光环开'].checked = !!r['光环'] && h['开'] !== false; f.elements['光环颜色'].value = h['颜色'] || '#5fc8ff'; f.elements['光环亮部'].value = h['亮部颜色'] || '#cff2ff'; }
+  const t = $('#halotip'); t.replaceChildren(S.halopic ? '用的是你放的光环形状。' : '默认是一个圆环。有特别形状的话，放一张透明底的图：', el('button', { class: 'btn', type: 'button', style: 'padding:2px 10px', 'data-pick': S.halopic ? null : 'halo', onclick: S.halopic ? async () => { await post('remove', { kind: 'halo' }); refresh(); } : () => 0 }, S.halopic ? '换回圆环' : '选择'));
+  $('#sheets').replaceChildren(...S.sheets.map(u => el('img', { src: u, alt: '设定图' }))); $('#nosheet').hidden = !S.sheets.length; $('#songst').replaceChildren(el('span', { class: S.song ? 'good' : 'warn' }, S.song ? '歌曲已就位' : '还没有歌曲'), '，', el('span', { class: S.lyrics ? 'good' : 'warn' }, S.lyrics ? '歌词已就位' : '还没有歌词'), ...S.songmsg.map(m => el('small', { style: 'display:block;color:var(--dim)' }, m))); }
+$('#nosheet').addEventListener('click', async () => { await post('remove', { kind: 'sheet' }); refresh(); });
+$('#form').addEventListener('submit', async e => { e.preventDefault(); const f = e.target, r = { ...S.role }; for (const k of TX) { const v = f.elements[k].value.trim(); if (v) r[k] = v; else delete r[k]; } if (f.elements['光环开'].checked) r['光环'] = { ...(r['光环'] || {}), 开: true, 颜色: f.elements['光环颜色'].value, 亮部颜色: f.elements['光环亮部'].value }; else delete r['光环']; document.activeElement.blur(); if ((await post('role', {}, JSON.stringify(r))).ok) { say('已保存'); await refresh(); preview.stale(); } });
+
+// ---- pictures
+const brief = w => { const a = w.split('、'); return a.length > 1 && /\d/.test(a[1]) ? `${a[0]} 等 ${a.length} 处` : w; };
+function pics() {
+  const L = [...S.pics].sort((a, b) => sec(a.when) - sec(b.when) || (a.id < b.id ? -1 : 1)), own = S.pics.filter(p => p.own).length, todo = S.pics.filter(p => p.todo).length; $('#n-pics').textContent = `${own}/${S.pics.length}`;
+  const pr = $('#proc'); pr.hidden = !todo; pr.textContent = `处理新放入的 ${todo} 张`; const da = $('#drawall'), left = S.pics.length - own; da.hidden = !S.codex || !left; da.textContent = `用 Codex 画剩下的 ${left} 张`;
+  const show = L.filter(p => filter === 'all' || (filter === 'none' ? !p.own : filter === 'own' ? p.own : p.own && p.note.length));
+  const cards = show.map(p => { const c = el('button', { class: `card${p.own ? ' own' : ''}${p.own && p.note.length ? ' bad' : ''}`, onclick: () => one(p.id) }, el('div', { class: 'im' }, el('img', { src: p.thumb || p.stand, alt: '', loading: 'lazy' })), el('div', { class: 't' }, el('b', {}, p.id), brief(p.when)), el('p', {}, p.zh), el('div', { class: 'st ' + (p.note.length && p.own ? 'warn' : 'dim') }, !p.own ? '素体' : p.todo ? '等待处理' : p.note.length ? '要看一眼' : p.hand ? '已换，点位手动调过' : '已换')); dropper(c, 'picture', p.id); return c; });
+  if (filter === 'all' || (filter === 'none' && !S.cover.own) || (filter === 'own' && S.cover.own)) { const c = el('button', { class: 'card' + (S.cover.own ? ' own' : ''), onclick: () => one('COVER') }, el('div', { class: 'im' }, el('img', { src: S.cover.own || S.cover.stand, alt: '' })), el('div', { class: 't' }, el('b', {}, 'COVER'), '封面'), el('p', {}, S.cover.zh), el('div', { class: 'st dim' }, S.cover.own ? '已换' : '素体')); dropper(c, 'cover', 'COVER'); cards.push(c); }
+  $('#grid').replaceChildren(...(cards.length ? cards : [el('p', { class: 'dim' }, filter === 'note' ? '没有需要留意的图。' : filter === 'own' ? '还没有换过图。' : '全部换好了。')]));
+}
+$$('#filter button').forEach(b => b.addEventListener('click', () => { filter = b.dataset.f; $$('#filter button').forEach(x => x.setAttribute('aria-pressed', x === b)); pics(); }));
+$('#proc').addEventListener('click', () => run('process')); $('#drawall').addEventListener('click', () => { if (!S.sheets.length) { say('先在「角色」里放一张设定图'); return go('role'); } if (confirm(`会用你自己的 Codex 账号画 ${S.pics.filter(p => !p.own).length} 张图，占用它的额度。开始吗？`)) run('draw'); });
+
+// ---- one picture: prompt, replacing, points
+async function one(id) {
+  open_ = id; const cov = id === 'COVER', p = cov ? { id, zh: S.cover.zh, check: S.cover.check, when: '封面', own: !!S.cover.own, note: [], big: S.cover.own, pts: [], raw: S.cover.own } : S.pics.find(x => x.id === id), d = $('#dlg'), standBig = `/files/${encodeURI('素体/原图/')}${id}.png`; let side = p.own ? 'own' : 'stand', dirty = {}, P = structuredClone(p.pts);
+  const text = await fetch('/api/prompt?id=' + id).then(r => r.json()).then(r => r.text).catch(() => ''); const W = p.tall ? 1024 : 1536, H = p.tall ? 1536 : 1024;
+  const paint = () => {
+    const src = side === 'own' ? p.raw + '?' + (p.v || Date.now()) : standBig, svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': p.zh }, el('image', { href: src, width: W, height: H, preserveAspectRatio: 'none' })); const pts = side === 'own' && !p.todo ? P : [];
+    const at = e => { const m = svg.getScreenCTM().inverse(); return [m.a * e.clientX + m.e, m.d * e.clientY + m.f]; }, r1 = v => Math.round(v * 10) / 10;
+    const grab = (g, move) => { g.addEventListener('pointerdown', e => { e.preventDefault(); g.setPointerCapture(e.pointerId); const f = x => { const q = at(x); move([Math.max(0, Math.min(W, q[0])), Math.max(0, Math.min(H * 1.02, q[1]))]); }; g.addEventListener('pointermove', f); g.addEventListener('pointerup', () => { g.removeEventListener('pointermove', f); paint(); }, { once: true }); }); return g; };
+    const dot = (x, y, name, move) => grab(el('g', { class: 'pt' }, el('title', {}, name), el('circle', { cx: x, cy: y, r: 26, fill: '#fff', 'fill-opacity': .01 }), el('circle', { cx: x, cy: y, r: 11, fill: 'none', stroke: '#16142c', 'stroke-width': 6 }), el('circle', { cx: x, cy: y, r: 11, fill: 'none', stroke: '#ffd257', 'stroke-width': 3 }), el('circle', { cx: x, cy: y, r: 2.5, fill: '#e8604f' })), move);
+    const set = (h, v) => { h.p = v; if (h.n === 'eyes') dirty.eyes = P.filter(q => q.n === 'eyes').sort((a, b) => a.i - b.i).map(q => q.p); else dirty[h.n] = v; save.disabled = false; };
+    for (const h of pts) { const v = h.p, live = (nv, node, up) => { set(h, nv); up(node); };
+      if (h.t === 'dot') { const g = dot(v[0], v[1], h.w, q => { set(h, q.map(r1)); g.querySelectorAll('circle').forEach(c => { c.setAttribute('cx', q[0]); c.setAttribute('cy', q[1]); }); }); svg.append(g); }
+      if (h.t === 'box') { const b = el('rect', { x: v[0], y: v[1], width: v[2] - v[0], height: v[3] - v[1], fill: 'none', stroke: '#ffd257', 'stroke-width': 3 }); const up = () => { const z = h.p; b.setAttribute('x', z[0]); b.setAttribute('y', z[1]); b.setAttribute('width', z[2] - z[0]); b.setAttribute('height', z[3] - z[1]); }; svg.append(b, dot(v[0], v[1], h.w, q => { set(h, [Math.round(q[0]), Math.round(q[1]), h.p[2], h.p[3]]); up(); }), dot(v[2], Math.min(v[3], H), h.w, q => { set(h, [h.p[0], h.p[1], Math.round(q[0]), h.p[3]]); up(); })); }
+      if (h.t === 'circle') { const c = el('circle', { cx: v[0], cy: v[1], r: v[2], fill: 'none', stroke: '#ffd257', 'stroke-width': 3 }); const up = () => { c.setAttribute('cx', h.p[0]); c.setAttribute('cy', h.p[1]); c.setAttribute('r', h.p[2]); }; const ex = v[0] - v[2] > 10 ? v[0] - v[2] : v[0], ey = v[0] - v[2] > 10 ? v[1] : v[1] - v[2]; svg.append(c, dot(Math.min(W - 12, v[0]), Math.min(H - 12, v[1]), '月亮的圆心', q => { set(h, [r1(q[0]), r1(q[1]), h.p[2]]); up(); }), dot(ex, ey, '月亮的边缘', q => { set(h, [h.p[0], h.p[1], r1(Math.hypot(q[0] - h.p[0], q[1] - h.p[1]))]); up(); })); }
+      if (h.t === 'line') { const l = el('polyline', { points: v.map(q => q.join()).join(' '), fill: 'none', stroke: '#ffd257', 'stroke-width': 3 }); svg.append(l); v.forEach((q0, i) => svg.append(dot(q0[0], q0[1], h.w, q => { const z = h.p.map(a => [...a]); z[i] = q.map(r1); set(h, z); l.setAttribute('points', z.map(a => a.join()).join(' ')); }))); }
+      if (h.t === 'ring') { const [x, y, w, a] = v, e = [x + w / 2 * Math.cos(a), y - w / 2 * Math.sin(a)], l = el('line', { x1: 2 * x - e[0], y1: 2 * y - e[1], x2: e[0], y2: e[1], stroke: '#8fd6ff', 'stroke-width': 4 }), up = () => { const [X, Y, Z, A] = h.p; l.setAttribute('x1', X - Z / 2 * Math.cos(A)); l.setAttribute('y1', Y + Z / 2 * Math.sin(A)); l.setAttribute('x2', X + Z / 2 * Math.cos(A)); l.setAttribute('y2', Y - Z / 2 * Math.sin(A)); }; svg.append(l, dot(x, Math.max(12, y), '光环的中心', q => { set(h, [Math.round(q[0]), Math.round(q[1]), ...h.p.slice(2)]); up(); }), dot(e[0], Math.max(12, e[1]), '光环的右端', q => { const [X, Y] = h.p; set(h, [X, Y, Math.round(2 * Math.hypot(q[0] - X, q[1] - Y)), +Math.atan2(Y - q[1], q[0] - X).toFixed(3), ...h.p.slice(4)]); up(); })); }
+    }
+    const t = el('div', { class: 'tog' }, el('div', { class: 'seg' }, ...[['own', '你的图'], ['stand', '素体']].filter(x => x[0] !== 'own' || p.own).map(([k, n]) => el('button', { 'aria-pressed': side === k, onclick: () => { side = k; paint(); } }, n)))); $('#view').replaceChildren(svg, t);
+  };
+  const save = el('button', { class: 'btn go', disabled: true, onclick: async () => { if ((await post('points', { id }, JSON.stringify(dirty))).ok) { save.disabled = true; say('点位已保存，正在更新这张图'); refresh(); } } }, '保存点位'), names = [...new Set(p.pts.map(h => h.w))];
+  $('#info').replaceChildren(...[
+    el('button', { class: 'btn x', onclick: () => d.close(), 'aria-label': '关闭' }, '关闭'), el('h2', { id: 'd-t' }, p.id), el('p', { class: 'dim', style: 'margin:0 0 10px' }, (cov ? '' : '出现在 ' + p.when + (p.base ? `，以 ${p.base} 为底，只改表情` : ''))), el('p', { style: 'margin:0 0 4px' }, p.zh), el('p', { class: 'dim', style: 'margin:0 0 14px' }, '检查：' + p.check + '。'),
+    p.own && p.note.length ? el('ul', { class: 'warn' }, ...p.note.map(n => el('li', {}, n))) : null,
+    el('div', { class: 'row' }, el('button', { class: 'btn' + (p.own ? '' : ' go'), 'data-pick': cov ? 'cover' : 'picture', 'data-id': id }, p.own ? '换一张' : '放入画好的图'), S.codex ? el('button', { class: 'btn', onclick: () => { if (!S.sheets.length) return say('先在「角色」里放一张设定图'); if (p.base && !S.pics.find(x => x.id === p.base).own) return say(`先画 ${p.base}`); run('draw', { ids: id }); say('Codex 正在画，大约一两分钟', 4000); } }, p.own ? '用 Codex 重画' : '用 Codex 画') : null, p.own ? el('button', { class: 'btn', onclick: async () => { await post('remove', { id }); d.close(); refresh(); } }, '换回素体') : null, cov ? null : el('button', { class: 'btn', onclick: () => { d.close(); go('play'); preview.seek(sec(p.when) + .6); } }, '在片里看')),
+    el('hr'), el('h3', {}, '提示词'), el('p', { class: 'dim', style: 'margin:0' }, p.base ? `附图顺序：你的 ${p.base}、设定图、素体图。` : '附图顺序：设定图、素体图' + (S.sheets.length > 1 ? '、其余设定图' : '') + '。'), el('pre', { tabindex: 0 }, text), el('div', { class: 'row' }, el('button', { class: 'btn', onclick: async () => { await navigator.clipboard.writeText(text); say('提示词已复制'); } }, '复制提示词'), el('a', { class: 'btn', href: standBig, download: id + '_素体.png', style: 'text-decoration:none;color:inherit' }, '下载素体图')),
+    p.own && p.pts.length && !p.todo ? el('div', {}, el('hr'), el('h3', {}, '点位'), el('p', { class: 'dim', style: 'margin:0 0 8px' }, '图上的黄圈是自动找到的位置，不准就拖动它：' + names.join('、') + '。'), el('div', { class: 'row' }, save, p.hand ? el('button', { class: 'btn', onclick: async () => { if ((await post('points', { id }, '{}')).ok) { say('已恢复自动点位'); refresh(); } } }, '恢复自动') : null)) : null].filter(Boolean));
+  paint(); if (!d.open) d.showModal();
+}
+$('#dlg').addEventListener('close', () => { open_ = null; }); $('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) $('#dlg').close(); });
+
+// ---- preview: the real film, painted live
+const preview = (() => {
+  let fr = null, F = null, t = 0, playing = false, raf = 0, base = 0, old = false; const ready = new Set(), wait = new Map(), au = new Audio(), st = $('#stage'), msg = $('#msg');
+  const fit = () => { if (fr) fr.style.transform = `scale(${st.clientWidth / 960})`; }; new ResizeObserver(fit).observe(st);
+  const make = () => { if (fr) fr.remove(); F = null; ready.clear(); wait.clear(); old = false; msg.hidden = false; msg.textContent = '正在载入…'; fr = el('iframe', { src: '/film.html?w=960&n=1&half=1', width: 960, height: 540, title: '预览画面', tabindex: -1 }); st.prepend(fr); fit(); };
+  addEventListener('message', e => { if (e.origin === location.origin && e.data === 'film-ready') { F = fr.contentWindow.film; marks(); show(t); } });
+  const idx = x => { for (let i = 0; i < F.TL.length; i++) if (x < F.TL[i].t1) return i; return F.TL.length - 1; };
+  const load = i => { if (ready.has(i) || i >= F.TL.length) return Promise.resolve(); if (!wait.has(i)) { const f = F; wait.set(i, F.prep(F.TL[i].t0 + .01, F.TL[i].t1 - .01).then(() => { if (f === F) ready.add(i); }, e => { msg.hidden = false; msg.textContent = '这一段载入失败：' + e.message; })); } return wait.get(i); };
+  const ui = () => { $('#track .now').style.left = 100 * t / S.length + '%'; $('#time').textContent = `${mm(t)} / ${mm(S.length)}`; $('#track').setAttribute('aria-valuenow', t.toFixed(1)); const u = F ? S.pics.filter(p => when(p).some(([a, b]) => t >= a - .3 && t <= b + .3)).map(p => p.id) : []; $('#who').textContent = u.length ? '正在用到的图：' + u.join('、') : ''; };
+  const when = p => (p.when.match(/\d+:\d+(?:–\d+:\d+)?/g) || []).map(s => { const [a, b] = s.split('–'); return [sec(a), b ? sec(b) + 1 : sec(a) + 1.5]; });
+  const marks = () => { const T = $('#track'); T.querySelectorAll('.mark,.cutline').forEach(e => e.remove()); const L = S.length; for (const p of S.pics) if (p.own) for (const [a, b] of when(p)) T.append(el('div', { class: 'mark', style: `left:${100 * a / L}%;width:${100 * (b - a) / L}%` })); for (const d of F.TL) T.append(el('div', { class: 'cutline', style: `left:${100 * d.t0 / L}%` })); T.append(T.querySelector('.now')); };
+  const paint = () => { try { F.draw(t); F.R.show(); msg.hidden = true; } catch (e) { msg.hidden = false; msg.textContent = '画面出错：' + e.message; playing = false; } };
+  async function show(x) { t = Math.max(0, Math.min(S.length - .02, x)); ui(); if (!F) return; const i = idx(t); if (!ready.has(i)) { msg.hidden = false; msg.textContent = '正在载入…'; const at = t; await load(i); if (at !== t) return; } paint(); load(i + 1); }
+  const loop = () => { if (!playing) return; const x = au.src && !au.error && au.duration ? au.currentTime : base + performance.now() / 1000, i = idx(x); if (x >= S.length - .05) { pause(); return; } if (!ready.has(i)) { const was = x; au.pause(); msg.hidden = false; load(i).then(() => { if (playing) { base = was - performance.now() / 1000; if (S.song) au.play(); raf = requestAnimationFrame(loop); } }); return; } t = x; paint(); ui(); if (F.TL[i].t1 - t < 6) load(i + 1); raf = requestAnimationFrame(loop); };
+  const play = async () => { if (!F || playing) return; if (t > S.length - .3) t = 0; const i = idx(t); await load(i); playing = true; $('#pp').textContent = '暂停'; if (S.song) { if (!au.src) au.src = '/song'; au.currentTime = t; await au.play().catch(() => 0); } base = t - performance.now() / 1000; raf = requestAnimationFrame(loop); };
+  const pause = () => { playing = false; cancelAnimationFrame(raf); au.pause(); $('#pp').textContent = '播放'; };
+  const seek = x => { const p = playing; pause(); show(x).then(() => p && play()); if (!F) t = x; };
+  $('#pp').addEventListener('click', () => playing ? pause() : play()); $('#reload').addEventListener('click', () => { pause(); make(); });
+  const T = $('#track'), pos = e => S.length * Math.max(0, Math.min(1, (e.clientX - T.getBoundingClientRect().left) / T.clientWidth)); T.addEventListener('pointerdown', e => { T.setPointerCapture(e.pointerId); const p = playing; pause(); show(pos(e)); const mv = x => show(pos(x)); T.addEventListener('pointermove', mv); T.addEventListener('pointerup', () => { T.removeEventListener('pointermove', mv); if (p) play(); }, { once: true }); });
+  addEventListener('keydown', e => { if (page !== 'play' || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || $('#dlg').open) return; if (e.code === 'Space') { e.preventDefault(); playing ? pause() : play(); } if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { e.preventDefault(); seek(t + (e.code === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 1 / 60 : 1)); } });
+  return { show: () => { if (!fr || old) make(); else show(t); }, pause, seek, stale: () => { old = true; if (page === 'play' && !playing) make(); }, ui };
+})();
+
+function draw() { role(); pics(); $('#files').replaceChildren(...(S.outs.length ? S.outs.map(o => el('li', {}, el('a', { href: o.u, target: '_blank' }, o.n), el('small', {}, o.mb + ' MB'))) : [el('li', { class: 'dim' }, '还没有')])); job(S.job); }
+await refresh(); preview.ui(); go(['role', 'pics', 'play', 'out'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'role');
+</script>
+</body>
+</html>

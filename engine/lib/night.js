@@ -1,0 +1,12 @@
+// the night she paints on her paper strip, and the real one it turns into. one shader for both, so the paper can simply become the sky
+import { THREE, G, L, E, tw, lerp, clamp, ss, kick, hash, sin, cos, exp, PI, TAU } from './core.js';
+import { typeset } from './type.js';
+export const NIGHT = `vec3 nsky(vec2 p){float y=p.y/1080.+.5;vec3 c=mix(vec3(.235,.205,.62),vec3(.105,.095,.36),smoothstep(-.10,.50,y));c=mix(c,vec3(.040,.035,.165),smoothstep(.42,1.12,y));float b=exp(-pow((dot(p,vec2(-.447,.894))-60.)/250.,2.));c+=vec3(.115,.10,.27)*b*(.35+.95*fbm(p*.0042+3.));return c;}
+vec3 nstar(vec2 v,float T){vec3 s=vec3(0.);for(int k=0;k<3;k++){float g=k==0?58.:k==1?104.:236.;vec2 i=floor(v/g),f=(fract(v/g)-.5)*g;vec2 h=h22(i+float(k)*37.+3.);float dn=k==0?.40:k==1?.42:.5;if(h.x<dn){vec2 o=(h22(i+11.7)-.5)*g*.7;float r=k==0?.7+.6*h.y:k==1?1.1+1.1*h.y:1.8+1.7*h.y,l=length(f-o),tk=.62+.38*sin(T*(1.2+2.6*h.y)+h.x*70.);vec3 col=mix(vec3(.80,.84,1.),vec3(1.,.90,.70),step(.72,h22(i+5.).y));s+=col*(smoothstep(r+.7,r-.5,l)*(k==0?.55:.95)+(k==2?exp(-l*l/90.)*.42+exp(-l/14.)*.16:0.))*tk;}}return s;}`;
+// cen, rot: the star field turns about this point. pap 1 = still paint on paper, 0 = sky. br = how much of the night is left
+export const nightBg = (S, o = {}) => S.bg(NIGHT + `vec4 f(vec2 p){vec2 w=(p-cam)/zm;vec3 c=nsky(w);vec2 v=rot(-ro)*(w-cen);vec3 s=nstar(v+vec2(1234.,777.),T);
+  float n=fbm(p*.0065+7.),gr=vn(p*.62)*.5+vn(p*1.7)*.5,fi=fbm(p*vec2(.012,.09)+4.);vec3 pt=c*(1.02+.70*(n-.42))+vec3(.055,.05,.11);pt*=.90+.17*gr;pt*=.93+.13*fi;float wl=abs(fract(n*2.1)-.5);pt*=1.-.13*smoothstep(.16,.0,wl);vec3 ps=vec3(.96,.95,1.)*step(.30,max(s.r,s.g));
+  c=mix(c+s*sk,mix(pt,vec3(.96,.95,1.),clamp(max(s.r,s.b)*1.25,0.,1.)*.92),pap);return vec4(c*br,1.);}`, { cam: [0, 0], zm: 1, cen: [0, 0], ro: 0, pap: 0, br: 1, sk: 1, ...o });
+// line 24, brushed on the paper in the colour of the bare paper. six letters: they become the six stars of the next picture
+export const LK = { size: 292, y: 34 }, SC = [252, 159];                                 // SC: middle of the star flower, the sky turns about it
+export const like = () => { const g = typeset(G(24), { font: 'brush', size: LK.size, align: 'c', x: 0, y: LK.y, col: '#FFF4D6', kana: .96, track: -.03, wdir: [.6, -.8] }); g.pose = (t, z = 1) => g.each(it => { const u = clamp((t - it.t + .02) / .20); g.place(it, 0, 0, 1 + .06 * kick(t, it.t, .12), u > 0 ? 1 : 0, .02 * sin(it.i * 2.3)); it.u.wipe.value = u; it.u.soft.value = .006; }); return g; };
